@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:colorAccent">#437EE2</item>
-        <item name="android:windowBackground">#0C0F16</item>
-    </style>
+ <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+  <item name="android:fontFamily">sans</item><item name="android:windowActionModeOverlay">true</item><item name="android:windowLightStatusBar">false</item>
+  <item name="android:colorAccent">#168BFF</item><item name="android:windowBackground">#080B12</item><item name="android:navigationBarColor">#080B12</item><item name="android:statusBarColor">#080B12</item>
+ </style>
 </resources>
