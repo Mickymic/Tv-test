@@ -1,4 +1,4 @@
-name: Publish Silo TV release
+name: Publish OneForAll release
 
 on:
   push:
@@ -29,10 +29,10 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.SILO_KEYSTORE_BASE64 }}
         run: |
           test -n "$KEYSTORE_BASE64" || (echo "Missing SILO_KEYSTORE_BASE64 repository secret" && exit 1)
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/silo-release.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/oneforall-release.jks"
       - name: Build signed APK
         env:
-          SILO_KEYSTORE_PATH: ${{ runner.temp }}/silo-release.jks
+          SILO_KEYSTORE_PATH: ${{ runner.temp }}/oneforall-release.jks
           SILO_KEYSTORE_PASSWORD: ${{ secrets.SILO_KEYSTORE_PASSWORD }}
           SILO_KEY_ALIAS: ${{ secrets.SILO_KEY_ALIAS }}
           SILO_KEY_PASSWORD: ${{ secrets.SILO_KEY_PASSWORD }}
