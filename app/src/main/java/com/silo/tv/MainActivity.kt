@@ -53,7 +53,7 @@ class MainActivity : Activity() {
         addSection(page, "Continue Watching", listOf("Connect Silo to load your progress", "Silo connection settings"))
         addSection(page, "Recently Added", listOf("New films", "New series", "Browse library"))
         addSection(page, "Coming Soon", listOf("Upcoming on Silo"))
-        addSection(page, "Live TV", listOf("Open TiviMate", "Channel shortcuts"))
+        addSection(page, "Live TV", listOf("Connect IPTV", "Open TiviMate", "Channel shortcuts"))
         addSection(page, "My Apps", listOf("TiviMate", "Netflix", "Prime Video", "YouTube"))
 
         return ScrollView(this).apply {
@@ -98,6 +98,10 @@ class MainActivity : Activity() {
     private fun onCardSelected(item: String) {
         if (item.contains("Connect Silo", ignoreCase = true) || item == "Silo connection settings") {
             startActivity(Intent(this, SiloConnectionActivity::class.java))
+            return
+        }
+        if (item == "Connect IPTV") {
+            startActivity(Intent(this, IptvConnectionActivity::class.java))
             return
         }
         if (item == "Open TiviMate" || item == "TiviMate") {
