@@ -6,6 +6,7 @@
     <application android:allowBackup="false" android:banner="@drawable/tv_banner" android:label="Silo TV"
         android:supportsRtl="true" android:theme="@style/AppTheme">
         <activity android:name=".SiloConnectionActivity" android:exported="false" />
+        <activity android:name=".IptvConnectionActivity" android:exported="false" />
         <activity android:name=".MainActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" android:exported="true">
             <intent-filter>
