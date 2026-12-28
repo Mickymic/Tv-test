@@ -88,6 +88,7 @@ class AppUpdater(private val activity: Activity) {
                 .setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, APK_NAME)
                 .setMimeType("application/vnd.android.package-archive")
             val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            var downloadId = -1L
             val receiver = object : BroadcastReceiver() {
                 override fun onReceive(context: Context?, intent: Intent?) {
                     val id = intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
@@ -107,7 +108,7 @@ class AppUpdater(private val activity: Activity) {
                     }
                 }
             }
-            val downloadId = manager.enqueue(request)
+            downloadId = manager.enqueue(request)
             val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
             if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
             else @Suppress("DEPRECATION") activity.registerReceiver(receiver, filter)
