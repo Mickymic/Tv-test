@@ -50,7 +50,7 @@ class IptvConnectionActivity : Activity() {
     private fun testLogin() {
         val server = serverInput.text.toString().trim().trimEnd('/')
         val username = usernameInput.text.toString().trim()
-        val password = passwordInput.text.toString()
+        val password = passwordInput.text.toString().ifBlank { store.password() }
         if (!(server.startsWith("https://") || server.startsWith("http://")) || username.isBlank() || password.isBlank()) {
             result.text = "Enter the full server URL, username and password."
             return
