@@ -28,6 +28,9 @@ class MainActivity:Activity(){
   section(page,"YOUR SILO LIBRARY","Films, series and collections");val media=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
   media.addView(tile("S","Silo","Connect your account",blue){startActivity(Intent(this@MainActivity,SiloConnectionActivity::class.java))},weight())
   media.addView(tile("▶","Continue watching","Your viewing progress",panel){startActivity(Intent(this@MainActivity,SiloConnectionActivity::class.java))},weight());page.addView(media)
+  section(page,"APP UPDATES","Keep Silo TV current");val updates=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+  updates.addView(tile("↑","Check for updates","Install the latest GitHub release",Color.rgb(38,91,70)){AppUpdater(this@MainActivity).check()},weight())
+  page.addView(updates)
   section(page,"YOUR APPS","Quick access");val apps=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
   apps.addView(tile("T","TiviMate","IPTV player",Color.rgb(34,104,177)){launchApp("ar.tvplayer.tv")},weight())
   apps.addView(tile("N","Netflix","Streaming app",Color.rgb(190,20,35)){launchApp("com.netflix.ninja")},weight())
