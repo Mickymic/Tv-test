@@ -11,30 +11,30 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+
 class MainActivity:Activity(){
- private val bg=Color.rgb(8,11,18);private val panel=Color.rgb(22,28,40);private val muted=Color.rgb(157,169,188);private val white=Color.WHITE;private val blue=Color.rgb(58,117,224)
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);window.statusBarColor=bg;window.navigationBarColor=bg;setContentView(home())}
+ private val bg=Color.rgb(8,11,18);private val panel=Color.rgb(22,28,40);private val muted=Color.rgb(157,169,188);private val white=Color.WHITE;private val blue=Color.rgb(35,112,230)
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);window.statusBarColor=bg;window.navigationBarColor=bg;setContentView(home());AppUpdater(this).checkAutomatically()}
  private fun home():View{
   val page=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(bg);setPadding(dp(42),dp(25),dp(42),dp(30))}
   val top=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
-  top.addView(TextView(this).apply{text="S";textSize=28f;typeface=Typeface.DEFAULT_BOLD;gravity=Gravity.CENTER;setTextColor(white);background=shape(blue,dp(12))},LinearLayout.LayoutParams(dp(48),dp(48)))
-  val brand=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),0,0,0)};brand.addView(txt("SILO TV",23f,white,true));brand.addView(txt("YOUR ENTERTAINMENT HUB",10f,muted,true));top.addView(brand)
-  top.addView(View(this),LinearLayout.LayoutParams(0,1,1f));top.addView(txt("HOME     LIVE TV     APPS",13f,muted,true));page.addView(top)
-  val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(30),dp(24),dp(30),dp(24));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(33,56,91),Color.rgb(17,25,40))).apply{cornerRadius=dp(18).toFloat()}}
-  hero.addView(txt("YOUR WORLD OF ENTERTAINMENT",12f,Color.rgb(164,194,255),true));hero.addView(txt("Everything you watch.\nAll in one place.",30f,white,true).apply{setPadding(0,dp(9),0,dp(8))});hero.addView(txt("Your Silo library, live channels and favourite apps.",14f,Color.LTGRAY,false));page.addView(hero,LinearLayout.LayoutParams(-1,dp(175)).apply{topMargin=dp(24)})
-  section(page,"LIVE TV","Watch your IPTV channels");val live=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-  live.addView(tile("▶","Live TV","Import channels and guide",blue){startActivity(Intent(this@MainActivity,LiveTvActivity::class.java))},weight())
-  live.addView(tile("↔","IPTV settings","Mutiny connection",panel){startActivity(Intent(this@MainActivity,IptvConnectionActivity::class.java))},weight());page.addView(live)
-  section(page,"YOUR SILO LIBRARY","Films, series and collections");val media=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-  media.addView(tile("S","Silo","Connect your account",blue){startActivity(Intent(this@MainActivity,SiloConnectionActivity::class.java))},weight())
-  media.addView(tile("▶","Continue watching","Your viewing progress",panel){startActivity(Intent(this@MainActivity,SiloConnectionActivity::class.java))},weight());page.addView(media)
-  section(page,"APP UPDATES","Keep Silo TV current");val updates=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-  updates.addView(tile("↑","Check for updates","Install the latest GitHub release",Color.rgb(38,91,70)){AppUpdater(this@MainActivity).check()},weight())
-  page.addView(updates)
-  section(page,"YOUR APPS","Quick access");val apps=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-  apps.addView(tile("T","TiviMate","IPTV player",Color.rgb(34,104,177)){launchApp("ar.tvplayer.tv")},weight())
-  apps.addView(tile("N","Netflix","Streaming app",Color.rgb(190,20,35)){launchApp("com.netflix.ninja")},weight())
-  apps.addView(tile("▶","YouTube","Video app",Color.rgb(190,35,35)){launchApp("com.amazon.firetv.youtube")},weight());page.addView(apps)
+  top.addView(TextView(this).apply{text="▶";textSize=23f;typeface=Typeface.DEFAULT_BOLD;gravity=Gravity.CENTER;setTextColor(white);background=shape(blue,dp(12))},LinearLayout.LayoutParams(dp(50),dp(50)))
+  val brand=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),0,0,0)};brand.addView(txt("ONEFORALL",24f,white,true));brand.addView(txt("ALL YOUR ENTERTAINMENT. ONE PLACE.",10f,muted,true));top.addView(brand)
+  top.addView(View(this),LinearLayout.LayoutParams(0,1,1f));top.addView(txt("HOME     SILO     APPS",13f,muted,true));page.addView(top)
+  val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(30),dp(24),dp(30),dp(24));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(24,78,142),Color.rgb(13,23,43))).apply{cornerRadius=dp(18).toFloat()}}
+  hero.addView(txt("WELCOME TO ONEFORALL",12f,Color.rgb(169,213,255),true));hero.addView(txt("Your entertainment.\nAll in one place.",31f,white,true).apply{setPadding(0,dp(9),0,dp(8))});hero.addView(txt("Your Silo library and the apps you already love.",14f,Color.LTGRAY,false));page.addView(hero,LinearLayout.LayoutParams(-1,dp(180)).apply{topMargin=dp(24)})
+  section(page,"YOUR SILO LIBRARY","Films, series, collections and Continue Watching")
+  val silo=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+  silo.addView(tile("S","Connect to Silo","Browse your films and series",blue){startActivity(Intent(this@MainActivity,SiloConnectionActivity::class.java))},weight())
+  silo.addView(tile("▶","Continue Watching","Pick up where you left off",panel){startActivity(Intent(this@MainActivity,SiloConnectionActivity::class.java))},weight());page.addView(silo)
+  section(page,"YOUR APPS","Open your installed entertainment apps")
+  val apps=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+  apps.addView(tile("T","TiviMate","Live TV and IPTV",Color.rgb(28,91,158)){launchApp("ar.tvplayer.tv")},weight())
+  apps.addView(tile("N","Netflix","Movies and series",Color.rgb(150,25,36)){launchApp("com.netflix.ninja")},weight())
+  apps.addView(tile("▶","YouTube","Videos and channels",Color.rgb(155,35,35)){launchApp("com.amazon.firetv.youtube")},weight());page.addView(apps)
+  section(page,"ONEFORALL UPDATES","Updates are checked automatically on this device")
+  val updates=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+  updates.addView(tile("↑","Check for updates","Check now",Color.rgb(32,83,69)){AppUpdater(this@MainActivity).check()},weight());page.addView(updates)
   return ScrollView(this).apply{isFillViewport=true;addView(page)}
  }
  private fun section(p:LinearLayout,t:String,s:String){p.addView(txt(t,17f,white,true).apply{setPadding(0,dp(25),0,dp(3))});p.addView(txt(s,12f,muted,false).apply{setPadding(0,0,0,dp(11))})}
