@@ -40,6 +40,6 @@ class SiloApiClient(private val baseUrl:String,private val accessToken:String=""
         return JSONObject(body)
     }
     fun profiles()=get("/api/v2/profiles")
-    fun libraries()=get("/api/v2/libraries")
+    fun libraries()=get("/api/v2/user/libraries")
     fun homeSections()=get("/api/v2/home/sections?image_size=large&poster_width=360&backdrop_width=1280")
 }
