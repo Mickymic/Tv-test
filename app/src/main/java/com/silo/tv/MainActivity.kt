@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         }
         page.addView(featured, matchWidth())
 
-        addSection(page, "Continue Watching", listOf("Connect Silo to load your progress"))
+        addSection(page, "Continue Watching", listOf("Connect Silo to load your progress", "Silo connection settings"))
         addSection(page, "Recently Added", listOf("New films", "New series", "Browse library"))
         addSection(page, "Coming Soon", listOf("Upcoming on Silo"))
         addSection(page, "Live TV", listOf("Open TiviMate", "Channel shortcuts"))
@@ -96,7 +96,7 @@ class MainActivity : Activity() {
     }
 
     private fun onCardSelected(item: String) {
-        if (item == "Open TiviMate" || item == "TiviMate") {
+        if (item.contains("Connect Silo", ignoreCase = true) || item == "Silo connection settings") {\n            startActivity(Intent(this, SiloConnectionActivity::class.java))\n            return\n        }\n        if (item == "Open TiviMate" || item == "TiviMate") {
             val launch = packageManager.getLaunchIntentForPackage("ar.tvplayer.tv")
             if (launch != null) startActivity(launch)
             else Toast.makeText(this, "TiviMate is not installed.", Toast.LENGTH_SHORT).show()
