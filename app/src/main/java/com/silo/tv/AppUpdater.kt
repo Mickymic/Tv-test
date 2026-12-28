@@ -73,6 +73,7 @@ class AppUpdater(private val activity: Activity) {
         }.start()
     }
 
+    @Suppress("DEPRECATION")
     private fun download(url: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
             val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
@@ -111,7 +112,7 @@ class AppUpdater(private val activity: Activity) {
             downloadId = manager.enqueue(request)
             val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
             if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-            else @Suppress("DEPRECATION") activity.registerReceiver(receiver, filter)
+            else activity.registerReceiver(receiver, filter)
         } catch (e: Exception) {
             Toast.makeText(activity, "Update download failed: ${e.message}", Toast.LENGTH_LONG).show()
         }
