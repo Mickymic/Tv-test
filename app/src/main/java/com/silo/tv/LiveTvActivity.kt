@@ -4,6 +4,9 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.BitmapFactory
+import android.widget.ImageView
+import java.net.URL
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -40,7 +43,12 @@ class LiveTvActivity:Activity(){
   if(categories.length()==0)for(j in 0 until channels.length())channels.optJSONObject(j)?.let{addChannel(it)}
  }
  private fun addChannel(ch:JSONObject){val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(11),dp(13),dp(11));background=rounded(panel);isFocusable=true;setOnFocusChangeListener{v,f->v.background=rounded(if(f)blue else panel)};setOnClickListener{play(ch)}}
-  val name=ch.optString("name","Channel");row.addView(TextView(this).apply{text=name.take(1).uppercase();textSize=18f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);background=rounded(Color.rgb(43,57,78))},LinearLayout.LayoutParams(dp(42),dp(42)))
+  val name=ch.optString("name","Channel")
+  val logo=ImageView(this).apply{scaleType=ImageView.ScaleType.FIT_CENTER;setPadding(dp(4),dp(4),dp(4),dp(4));background=rounded(Color.rgb(43,57,78))}
+  row.addView(logo,LinearLayout.LayoutParams(dp(48),dp(48)))
+  val logoUrl=ch.optString("stream_icon")
+  if(logoUrl.startsWith("https://")||logoUrl.startsWith("http://"))worker.execute{try{val bitmap=URL(logoUrl).openStream().use{BitmapFactory.decodeStream(it)};runOnUiThread{logo.setImageBitmap(bitmap)}}catch(_:Exception){runOnUiThread{logo.setImageDrawable(null)}}}
+  else logo.setImageDrawable(null)
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),0,0,0)};labels.addView(text(name,15f,true));labels.addView(text("Select to watch",11f,false));row.addView(labels,LinearLayout.LayoutParams(0,-2,1f));row.addView(text("▶",18f,true));body.addView(row,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=dp(6)})
  }
  private fun play(ch:JSONObject){val id=ch.optString("stream_id");val source=api?.streamUrl(id)?:return;status.text="Loading "+ch.optString("name")+"…"
