@@ -1,0 +1,118 @@
+package com.silo.tv
+
+import android.app.Activity
+import android.app.DownloadManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.Settings
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+class AppUpdater(private val activity: Activity) {
+    companion object {
+        private const val RELEASE_API = "https://api.github.com/repos/Mickymic/Tv-test/releases/latest"
+        private const val APK_NAME = "silo-tv-release.apk"
+    }
+
+    fun check() {
+        Toast.makeText(activity, "Checking GitHub for updates…", Toast.LENGTH_SHORT).show()
+        Thread {
+            try {
+                val connection = (URL(RELEASE_API).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "Silo-TV-Updater")
+                }
+                val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                connection.disconnect()
+                val tag = json.optString("tag_name")
+                val assetList = json.optJSONArray("assets")
+                var apkUrl: String? = null
+                if (assetList != null) for (i in 0 until assetList.length()) {
+                    val asset = assetList.getJSONObject(i)
+                    if (asset.optString("name").endsWith(".apk", true)) {
+                        apkUrl = asset.optString("browser_download_url")
+                        break
+                    }
+                }
+                val latestCode = tag.removePrefix("v").substringBefore("-").split(".")
+                    .mapNotNull { it.toIntOrNull() }.let { parts ->
+                        (parts.getOrNull(0) ?: 0) * 10000 + (parts.getOrNull(1) ?: 0) * 100 + (parts.getOrNull(2) ?: 0)
+                    }
+                val currentCode = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
+                    ?.removePrefix("v")?.substringBefore("-")?.split(".")?.mapNotNull { it.toIntOrNull() }
+                    ?.let { (it.getOrNull(0) ?: 0) * 10000 + (it.getOrNull(1) ?: 0) * 100 + (it.getOrNull(2) ?: 0) } ?: 0
+                activity.runOnUiThread {
+                    if (apkUrl.isNullOrBlank()) {
+                        Toast.makeText(activity, "No APK is attached to the latest GitHub release.", Toast.LENGTH_LONG).show()
+                    } else if (latestCode <= currentCode) {
+                        Toast.makeText(activity, "Silo TV is up to date.", Toast.LENGTH_LONG).show()
+                    } else {
+                        android.app.AlertDialog.Builder(activity)
+                            .setTitle("Silo TV update available")
+                            .setMessage("Version $tag is available. Download and install it now?")
+                            .setNegativeButton("Later", null)
+                            .setPositiveButton("Update") { _, _ -> download(apkUrl) }
+                            .show()
+                    }
+                }
+            } catch (e: Exception) {
+                activity.runOnUiThread {
+                    Toast.makeText(activity, "Could not check for updates: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun download(url: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
+            val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
+            activity.startActivity(intent)
+            Toast.makeText(activity, "Allow Silo TV to install updates, then select Check for updates again.", Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle("Silo TV update")
+                .setDescription("Downloading the latest Silo TV version")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, APK_NAME)
+                .setMimeType("application/vnd.android.package-archive")
+            val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    val id = intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
+                    if (id != downloadId) return
+                    try {
+                        val file = java.io.File(activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), APK_NAME)
+                        val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
+                        val install = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        activity.startActivity(install)
+                    } catch (e: Exception) {
+                        Toast.makeText(activity, "Could not open installer: ${e.message}", Toast.LENGTH_LONG).show()
+                    } finally {
+                        try { activity.unregisterReceiver(this) } catch (_: Exception) {}
+                    }
+                }
+            }
+            val downloadId = manager.enqueue(request)
+            val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+            if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            else @Suppress("DEPRECATION") activity.registerReceiver(receiver, filter)
+        } catch (e: Exception) {
+            Toast.makeText(activity, "Update download failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+}
