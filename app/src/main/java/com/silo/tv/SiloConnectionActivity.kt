@@ -9,13 +9,13 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import java.util.concurrent.Executors
 
 class SiloConnectionActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var urlInput: EditText
-    private lateinit var keyInput: EditText
+    private lateinit var usernameInput: EditText
+    private lateinit var passwordInput: EditText
     private lateinit var profileInput: EditText
     private lateinit var result: TextView
     private val store by lazy { SiloConfigStore(this) }
@@ -29,56 +29,49 @@ class SiloConnectionActivity : Activity() {
             setPadding(36, 28, 36, 28)
             setBackgroundColor(Color.rgb(12, 15, 22))
         }
-        page.addView(text("Connect to Silo", 26f, true))
-        page.addView(text("Enter your Silo API key on this device. It is encrypted locally and is not stored in GitHub or ChatGPT.", 15f, false))
-        urlInput = field("Server URL").apply { setText(store.baseUrl()) }
-        keyInput = field("Silo API key").apply { inputType = 129 }
-        profileInput = field("Profile ID (optional for profile listing)").apply { setText(store.profileId()) }
-        page.addView(urlInput); page.addView(keyInput); page.addView(profileInput)
+        page.addView(text("Sign in to Silo", 26f, true))
+        page.addView(text("Use your normal Silo username and password. Your session tokens are encrypted on this Fire TV.", 15f, false))
+        urlInput = field("Silo server URL").apply { setText(store.baseUrl()) }
+        usernameInput = field("Silo username")
+        passwordInput = field("Silo password").apply { inputType = 129 }
+        profileInput = field("Profile ID (optional)").apply { setText(store.profileId()) }
+        page.addView(urlInput); page.addView(usernameInput); page.addView(passwordInput); page.addView(profileInput)
         page.addView(Button(this).apply {
-            text = "Save connection"
-            setOnClickListener {
-                val url = urlInput.text.toString().trim()
-                val key = keyInput.text.toString().trim().ifBlank { store.apiKey() }
-                if (!url.startsWith("https://") || key.isBlank()) {
-                    Toast.makeText(this@SiloConnectionActivity, "Enter the HTTPS server address and API key.", Toast.LENGTH_LONG).show()
-                } else {
-                    store.save(url, key, profileInput.text.toString())
-                    keyInput.setText("")
-                    result.text = "Saved on this device. Select Test connection."
-                }
-            }
-        })
-        page.addView(Button(this).apply {
-            text = "Test connection and load profiles"
-            setOnClickListener { testConnection() }
+            text = "Sign in and connect"
+            setOnClickListener { signIn() }
         })
         result = text("Not connected yet.", 15f, false).apply { setPadding(0, 20, 0, 0) }
         page.addView(result)
         setContentView(ScrollView(this).apply { addView(page) })
     }
 
-    private fun testConnection() {
-        val key = keyInput.text.toString().trim().ifBlank { store.apiKey() }
-        val url = urlInput.text.toString().trim().ifBlank { store.baseUrl() }
+    private fun signIn() {
+        val url = urlInput.text.toString().trim()
+        val username = usernameInput.text.toString().trim()
+        val password = passwordInput.text.toString()
         val profile = profileInput.text.toString().trim()
-        if (key.isBlank() || !url.startsWith("https://")) {
-            result.text = "Enter and save your HTTPS server URL and API key first."
+        if (!url.startsWith("https://") || username.isBlank() || password.isBlank()) {
+            result.text = "Enter the HTTPS server address, username and password."
             return
         }
-        store.save(url, key, profile)
-        keyInput.setText("")
-        result.text = "Contacting Silo API v2…"
+        result.text = "Signing in to Silo…"
         worker.execute {
             try {
-                val api = SiloApiClient(url, key, profile)
-                val profiles = api.profiles()
-                val libraries = api.libraries()
-                val message = "Connected successfully.\n\nProfiles:\n" + profiles.toString(2).take(4500) +
-                    "\n\nLibraries:\n" + libraries.toString(2).take(4500)
-                runOnUiThread { result.text = message }
+                val api = SiloApiClient(url)
+                val tokens = api.login(username, password)
+                val access = tokens.getString("access_token")
+                val refresh = tokens.optString("refresh_token")
+                store.saveSession(url, access, refresh, profile)
+                val authenticated = SiloApiClient(url, access, profile)
+                val profiles = authenticated.profiles()
+                val libraries = authenticated.libraries()
+                runOnUiThread {
+                    passwordInput.setText("")
+                    result.text = "Signed in successfully.\n\nProfiles:\n" + profiles.toString(2).take(2500) +
+                        "\n\nLibraries:\n" + libraries.toString(2).take(2500)
+                }
             } catch (e: Exception) {
-                runOnUiThread { result.text = "Connection failed: " + (e.message ?: "Unknown error") }
+                runOnUiThread { result.text = "Sign-in failed: " + (e.message ?: "Unknown error") }
             }
         }
     }
