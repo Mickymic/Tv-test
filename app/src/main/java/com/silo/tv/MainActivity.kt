@@ -99,7 +99,8 @@ class MainActivity : Activity() {
         if (item.contains("Connect Silo", ignoreCase = true) || item == "Silo connection settings") {
             startActivity(Intent(this, SiloConnectionActivity::class.java))
             return
-        }\n        if (item == "Open TiviMate" || item == "TiviMate") {
+        }
+        if (item == "Open TiviMate" || item == "TiviMate") {
             val launch = packageManager.getLaunchIntentForPackage("ar.tvplayer.tv")
             if (launch != null) startActivity(launch)
             else Toast.makeText(this, "TiviMate is not installed.", Toast.LENGTH_SHORT).show()
