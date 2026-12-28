@@ -14,7 +14,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
-    private val background = Color.rgb(12, 15, 22)
+    private val pageBackground = Color.rgb(12, 15, 22)
     private val surface = Color.rgb(25, 31, 43)
     private val accent = Color.rgb(67, 126, 226)
     private val textPrimary = Color.rgb(245, 247, 250)
@@ -22,15 +22,15 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = background
-        window.navigationBarColor = background
+        window.statusBarColor = pageBackground
+        window.navigationBarColor = pageBackground
         setContentView(buildHomeScreen())
     }
 
     private fun buildHomeScreen(): View {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(background)
+            setBackgroundColor(pageBackground)
             setPadding(dp(42), dp(26), dp(42), dp(30))
         }
 
