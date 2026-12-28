@@ -10,18 +10,20 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** Keeps the API key encrypted with an Android Keystore AES-GCM key. */
+/** Keeps Silo session tokens encrypted with an Android Keystore AES-GCM key. */
 class SiloConfigStore(context: Context) {
     private val prefs = context.getSharedPreferences("silo_connection", Context.MODE_PRIVATE)
     private val alias = "silo_tv_config_key"
 
-    fun save(baseUrl: String, apiKey: String, profileId: String) {
+    fun saveSession(baseUrl: String, accessToken: String, refreshToken: String, profileId: String) {
         prefs.edit().putString("base_url", baseUrl.trim().trimEnd('/'))
-            .putString("api_key", encrypt(apiKey.trim()))
+            .putString("access_token", encrypt(accessToken))
+            .putString("refresh_token", encrypt(refreshToken))
             .putString("profile_id", profileId.trim()).apply()
     }
     fun baseUrl() = prefs.getString("base_url", "https://235-silo.nimrod.to") ?: "https://235-silo.nimrod.to"
-    fun apiKey(): String = prefs.getString("api_key", null)?.let(::decrypt).orEmpty()
+    fun accessToken(): String = prefs.getString("access_token", null)?.let(::decrypt).orEmpty()
+    fun refreshToken(): String = prefs.getString("refresh_token", null)?.let(::decrypt).orEmpty()
     fun profileId() = prefs.getString("profile_id", "").orEmpty()
 
     private fun key(): SecretKey {
