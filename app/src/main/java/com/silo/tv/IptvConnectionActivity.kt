@@ -21,7 +21,7 @@ class IptvConnectionActivity : Activity() {
     private lateinit var usernameInput: EditText
     private lateinit var passwordInput: EditText
     private lateinit var result: TextView
-    private val prefs by lazy { getSharedPreferences("iptv_connection", MODE_PRIVATE) }
+    private val store by lazy { IptvConfigStore(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,8 +34,8 @@ class IptvConnectionActivity : Activity() {
         }
         page.addView(label("Connect IPTV", 26f, true))
         page.addView(label("Enter the subscription login supplied by your IPTV provider. Credentials are saved on this device only.", 15f, false))
-        serverInput = field("Server URL").apply { setText(prefs.getString("server", "https://mutiny.watch")) }
-        usernameInput = field("IPTV username").apply { setText(prefs.getString("username", "")) }
+        serverInput = field("Server URL").apply { setText(store.server()) }
+        usernameInput = field("IPTV username").apply { setText(store.username()) }
         passwordInput = field("IPTV password").apply { inputType = 129 }
         page.addView(serverInput); page.addView(usernameInput); page.addView(passwordInput)
         page.addView(Button(this).apply {
@@ -71,8 +71,7 @@ class IptvConnectionActivity : Activity() {
                 val json = JSONObject(body)
                 val account = json.optJSONObject("user_info")
                 if (account == null || account.optInt("auth", 0) != 1) throw IllegalStateException("The provider did not accept this login. Check the server URL and credentials.")
-                prefs.edit().putString("server", server).putString("username", username)
-                    .putString("password", password).apply()
+                store.save(server, username, password)
                 runOnUiThread {
                     passwordInput.setText("")
                     result.text = "IPTV login accepted.\nStatus: " + account.optString("status", "Active") +
